@@ -1,57 +1,89 @@
+import Link from "next/link";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { IProject } from "../../interfaces";
 import styles from "./projects.module.scss";
-import { motion } from "motion/react";
-
-import Arrow from "/public/icons/arrow.svg";
+import { ArrowIcon } from "../ui/arrow-icon";
 
 interface Props {
   project: IProject;
   index: number;
+  /** Full-width feature card instead of a half-width one. */
+  featured?: boolean;
 }
 
-export const Project = (props: Props) => {
-  const number = String(props.index + 1).padStart(2, "0");
+export const Project = ({ project, index, featured = false }: Props) => {
+  const number = String(index + 1).padStart(2, "0");
+  const year = new Date(project.createdAt).getFullYear();
+
+  // "View case" badge that trails the pointer over the image.
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const cursorX = useSpring(x, { stiffness: 260, damping: 28, mass: 0.6 });
+  const cursorY = useSpring(y, { stiffness: 260, damping: 28, mass: 0.6 });
 
   return (
     <motion.article
-      className={styles.project}
-      initial={{ opacity: 0, y: 70 }}
+      className={`${styles.project} ${featured ? styles.featured : ""}`}
+      initial={{ opacity: 0, y: 56 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.9 }}
+      transition={{ duration: 1, delay: featured ? 0 : (index % 3) * 0.06 }}
     >
-      <a
-        href={`/project/${props.project.slug}`}
-        aria-label={`View ${props.project.name} case study`}
+      <Link
+        href={`/project/${project.slug}`}
+        aria-label={`View ${project.name} case study`}
       >
-        <div className={styles.projectTopline}>
-          <span>{number}</span>
-          <span>{new Date(props.project.createdAt).getFullYear()}</span>
-        </div>
-        <div className={styles.media}>
-          <motion.img
-            src={`/assets/projects/${props.project.image}`}
-            alt={props.project.name}
-            width="1200"
-            height="675"
-            whileHover={{ scale: 1.025 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          className={styles.media}
+          onPointerMove={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            x.set(event.clientX - bounds.left);
+            y.set(event.clientY - bounds.top);
+          }}
+          onPointerEnter={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            x.jump(event.clientX - bounds.left);
+            y.jump(event.clientY - bounds.top);
+            cursorX.jump(event.clientX - bounds.left);
+            cursorY.jump(event.clientY - bounds.top);
+          }}
+        >
+          <img
+            src={`/assets/projects/${project.image}`}
+            alt={`${project.name} — ${project.shortDescription}`}
+            width="1600"
+            height="900"
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding="async"
           />
-          <div className={styles.viewProject}>
-            <Arrow width={24} height={24} alt="Arrow" />
-          </div>
+          <span className={styles.year}>{year}</span>
+          <span className={styles.corner} aria-hidden="true">
+            <ArrowIcon size={18} />
+          </span>
+          <motion.span
+            className={styles.cursor}
+            style={{ x: cursorX, y: cursorY }}
+            aria-hidden="true"
+          >
+            <span>
+              View case <ArrowIcon size={14} />
+            </span>
+          </motion.span>
         </div>
+
         <div className={styles.projectInfo}>
-          <div>
-            <h3>{props.project.name}</h3>
-            <p>{props.project.shortDescription}</p>
+          <span className={styles.number}>{number}</span>
+          <div className={styles.projectTitle}>
+            <h3>{project.name}</h3>
+            <p>{project.shortDescription}</p>
           </div>
-          <div className={styles.meta}>
-            <span>{props.project.roles.join(" · ")}</span>
-            <span>{props.project.technologies.slice(0, 3).join(" · ")}</span>
-          </div>
+          <ul className={styles.tags} aria-label="Technologies">
+            {project.technologies.slice(0, 3).map((technology) => (
+              <li key={technology}>{technology}</li>
+            ))}
+          </ul>
         </div>
-      </a>
+      </Link>
     </motion.article>
   );
 };

@@ -1,185 +1,59 @@
-@import "../../styles/variables.scss";
+@use "../../styles/variables" as *;
 
-@keyframes my-animation {
-  from {
-    margin-left: 0px;
-    -moz-transform: translateX(100%);
-    -webkit-transform: translateX(100%);
-    transform: translateX(100%);
-  }
-
-  to {
-    margin-left: 0px;
-    -moz-transform: translateX(-100%);
-    -webkit-transform: translateX(-100%);
-    transform: translateX(-100%);
-  }
-}
-
-.container {
-  background-color: $dark;
+.banner {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  width: 100%;
-  height: 700px;
-  padding: 160px 0px;
-  z-index: 2;
-
-  @media (max-width: 1600px) {
-    height: 550px;
-  }
-
-  @media (max-width: 1300px) {
-    height: 500px;
-  }
-
-  @media (max-width: 992px) {
-    height: 280px;
-    padding: 60px 0px;
-  }
-
-  @media (max-width: 772px) {
-    height: 220px;
-    padding: 60px 0px;
-  }
-}
-
-.marquee {
-  position: absolute;
-  display: block;
-  margin: auto;
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 100%;
-  height: 100%;
-}
-
-.text {
-  display: inline-block;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 100%;
-  height: 100%;
-
-  //FONT
-  font-family: "Raleway";
-  font-style: normal;
-  font-weight: 600;
-  font-size: 250px;
-  line-height: 300px;
-  letter-spacing: 0.04em;
-  color: $white;
-  -moz-animation: my-animation 12s infinite linear;
-  -webkit-animation: my-animation 12s infinite linear;
-  animation: my-animation 12s infinite linear;
-
-  @media (max-width: 1600px) {
-    font-size: 200px;
-    line-height: 250px;
-  }
-
-  @media (max-width: 1300px) {
-    font-size: 150px;
-    line-height: 200px;
-  }
-
-  @media (max-width: 992px) {
-    font-size: 100px;
-    line-height: 150px;
-  }
-
-  @media (max-width: 772px) {
-    font-size: 64px;
-    line-height: 75px;
-  }
-
-  @media (max-width: 500px) {
-    font-size: 48px;
-    line-height: 52px;
-  }
-}
-
-.delay {
-  animation-delay: 6s;
-  margin-left: 100%;
-  overflow: hidden;
-}
-
-.purple {
-  color: $purple;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.container {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: auto;
-  padding: clamp(72px, 10vw, 140px) 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: clamp(1.25rem, 2.5vw, 2.25rem) 0 clamp(1.75rem, 3.5vw, 3rem);
+  border-top: 1px solid var(--line);
   background: $dark;
   color: $white;
-  text-decoration: none;
-}
-
-.marquee {
-  position: relative;
-  width: 100%;
-  height: auto;
-  overflow: hidden;
-}
-
-.track {
-  display: flex;
-  width: max-content;
-  animation: marquee 30s linear infinite;
-  will-change: transform;
 }
 
 .text {
-  display: flex;
-  min-width: auto;
-  height: auto;
+  display: inline-flex;
   align-items: center;
-  padding-right: 4vw;
-  overflow: visible;
-  animation: none;
-  color: $white;
+  gap: 0.28em;
+  // Vertical padding keeps descenders inside the marquee's clip.
+  padding: 0.08em 0.35em 0.14em 0;
   font-family: $display;
-  font-size: clamp(64px, 11vw, 180px);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.07em;
+  font-size: clamp(3.25rem, 10.5vw, 11rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+
+  em {
+    @include accent;
+    padding-right: 0.06em;
+  }
 
   i {
     display: grid;
-    width: 0.52em;
-    height: 0.52em;
-    margin-left: 0.18em;
+    flex: none;
     place-items: center;
+    width: 0.62em;
+    height: 0.62em;
+    margin-left: 0.12em;
     border-radius: 50%;
-    background: $white;
-    color: $dark;
-    font-size: 0.42em;
-    font-style: normal;
-    letter-spacing: 0;
+    background: $purple;
+    color: $white;
+    transition:
+      background-color 0.5s $ease-out,
+      color 0.5s $ease-out,
+      transform 0.7s $ease-out;
+
+    svg {
+      width: 38%;
+      height: 38%;
+    }
   }
 }
 
-.container:hover .track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    transform: translateX(-4%);
-    animation: none;
+.banner {
+  @include hover {
+    .text i {
+      background: $white;
+      color: $dark;
+      transform: rotate(45deg);
+    }
   }
 }

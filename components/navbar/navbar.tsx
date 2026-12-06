@@ -1,30 +1,53 @@
 import { NextComponentType } from "next";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useEffect, useRef, useState } from "react";
 import styles from "./navbar.module.scss";
+import { metadata } from "../../contants";
+import { ArrowIcon } from "../ui/arrow-icon";
 
-import Linkedin from "/public/icons/linkedin.svg";
-import Github from "/public/icons/github.svg";
-import Menu from "/public/icons/menu.svg";
-import Close from "/public/icons/close.svg";
 import Logo from "/public/icons/logo.svg";
 
+const links = [
+  { href: "/", label: "Home", mobileOnly: true },
+  { href: "/projects", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/#contact", label: "Contact" },
+];
+
 export const Navbar: NextComponentType = () => {
+  const { pathname } = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastScroll = useRef(0);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    const handleKeydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const handleScroll = () => {
+      const current = window.scrollY;
+      const goingDown = current > lastScroll.current;
+      setScrolled(current > 24);
+      // Step aside while reading down the page, return on the way up.
+      if (Math.abs(current - lastScroll.current) > 6) {
+        setHidden(goingDown && current > 480);
+        lastScroll.current = current;
+      }
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
     window.addEventListener("keydown", handleKeydown);
     document.body.style.overflow = open ? "hidden" : "";
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("keydown", handleKeydown);
       document.body.style.overflow = "";
     };
@@ -32,82 +55,96 @@ export const Navbar: NextComponentType = () => {
 
   const closeMenu = () => setOpen(false);
 
+  const isActive = (href: string) => {
+    if (href === "/projects") return pathname.startsWith("/project");
+    if (href === "/about") return pathname === "/about";
+    if (href === "/") return pathname === "/";
+    return false;
+  };
+
+  const headerClassName = [
+    styles.header,
+    scrolled ? styles.scrolled : "",
+    hidden && !open ? styles.hidden : "",
+    open ? styles.menuOpen : "",
+  ].join(" ");
+
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
+    <header className={headerClassName}>
       <nav className={`container ${styles.nav}`} aria-label="Main navigation">
-        <a className={styles.brand} href="/" aria-label="Miha Žnidar, home">
+        <Link
+          className={styles.brand}
+          href="/"
+          aria-label="Miha Žnidar, home"
+          onClick={closeMenu}
+        >
           <span className={styles.brandMark}>
-            <Logo width={18} height={18} />
+            <Logo width={17} height={17} />
           </span>
-          <span>Miha Žnidar</span>
-          <small>©{new Date().getFullYear()}</small>
-        </a>
+          <span className={styles.brandName}>Miha Žnidar</span>
+        </Link>
 
         <div className={styles.desktopLinks}>
-          <a href="/projects">Work</a>
-          <a href="/about">About</a>
-          <a href="/#contact">Contact</a>
+          {links
+            .filter((link) => !link.mobileOnly)
+            .map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={isActive(link.href) ? styles.active : ""}
+                aria-current={isActive(link.href) ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            ))}
         </div>
 
         <div className={styles.actions}>
-          <span className={styles.availability}>
+          <Link className={styles.cta} href="/#contact">
             <i aria-hidden="true" />
-            Available for work
-          </span>
-          <a
-            className={styles.social}
-            href="https://www.linkedin.com/in/miha-žnidar"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-          >
-            <Linkedin />
-          </a>
-          <a
-            className={styles.social}
-            href="https://github.com/mayki0909"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Github"
-          >
-            <Github />
-          </a>
+            Let&apos;s talk
+          </Link>
           <button
             className={styles.menuButton}
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close navigation" : "Open navigation"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
           >
-            {open ? (
-              <Close width={20} height={20} />
-            ) : (
-              <Menu width={20} height={20} />
-            )}
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
           </button>
         </div>
       </nav>
 
       <div
+        id="mobile-menu"
         className={`${styles.mobileMenu} ${open ? styles.open : ""}`}
-        aria-hidden={!open}
       >
         <div className={`container ${styles.mobileMenuInner}`}>
           <span className={styles.menuLabel}>Navigation</span>
-          <a href="/" onClick={closeMenu}>
-            Home <small>01</small>
-          </a>
-          <a href="/projects" onClick={closeMenu}>
-            Work <small>02</small>
-          </a>
-          <a href="/about" onClick={closeMenu}>
-            About <small>03</small>
-          </a>
-          <a href="/#contact" onClick={closeMenu}>
-            Contact <small>04</small>
-          </a>
+          <ul className={styles.mobileLinks}>
+            {links.map((link, index) => (
+              <li key={link.href} style={{ ["--i" as string]: index }}>
+                <Link href={link.href} onClick={closeMenu}>
+                  <span>{link.label}</span>
+                  <small>{String(index + 1).padStart(2, "0")}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
           <div className={styles.mobileMeta}>
-            <span>Kranj, Slovenia</span>
-            <span>Full-stack developer</span>
+            <a href={`mailto:${metadata.author.email}`}>
+              {metadata.author.email}
+            </a>
+            <div>
+              <a href={metadata.social.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn <ArrowIcon size={12} />
+              </a>
+              <a href={metadata.social.github} target="_blank" rel="noreferrer">
+                GitHub <ArrowIcon size={12} />
+              </a>
+            </div>
           </div>
         </div>
       </div>

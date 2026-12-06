@@ -1,0 +1,106 @@
+@use "../../styles/variables" as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.5rem;
+  padding: 0 0.5rem 0 1.5rem;
+  border-radius: 999px;
+  font-family: $display;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.4s $ease-out,
+    border-color 0.4s $ease-out,
+    color 0.4s $ease-out;
+}
+
+.lg {
+  height: 4.25rem;
+  padding: 0 0.6rem 0 2rem;
+  font-size: 1.05rem;
+
+  .icon {
+    width: 3.05rem;
+    height: 3.05rem;
+  }
+}
+
+.icon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  transition:
+    background-color 0.4s $ease-out,
+    color 0.4s $ease-out;
+}
+
+// Two stacked arrows: on hover the first leaves top-right, the second
+// arrives from bottom-left.
+.iconInner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+
+  svg {
+    grid-area: 1 / 1;
+    transition: translate 0.5s $ease-out;
+  }
+
+  svg:last-child {
+    translate: -2.2rem 2.2rem;
+  }
+}
+
+.button {
+  @include hover {
+    .iconInner svg:first-child {
+      translate: 2.2rem -2.2rem;
+    }
+
+    .iconInner svg:last-child {
+      translate: 0 0;
+    }
+  }
+}
+
+.primary {
+  background: $white;
+  color: $dark;
+
+  .icon {
+    background: $purple;
+    color: $white;
+  }
+
+  @include hover {
+    background: $purple-soft;
+  }
+}
+
+.ghost {
+  border: 1px solid var(--line-strong);
+  color: $white;
+
+  .icon {
+    background: rgba(255, 255, 255, 0.08);
+    color: $white;
+  }
+
+  @include hover {
+    border-color: $white;
+
+    .icon {
+      background: $white;
+      color: $dark;
+    }
+  }
+}
