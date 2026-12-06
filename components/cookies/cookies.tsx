@@ -14,10 +14,10 @@ export const Cookies = () => {
     if (cookies !== "true") setAccepted(false);
   }, []);
 
+  if (accepted) return null;
+
   return (
-    <div
-      className={`${styles.modal} ${accepted ? "d-none" : "d-inline d-md-flex"}`}
-    >
+    <div className={styles.modal} role="region" aria-label="Cookie notice">
       <p>
         This site tracks visits anonymously using cookies. Close this dialog to
         confirm you are happy with that.

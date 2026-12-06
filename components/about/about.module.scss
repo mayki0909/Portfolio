@@ -1,267 +1,213 @@
-@import "../../styles/variables.scss";
+@use "../../styles/variables" as *;
 
-.aboutContainer {
-  background-color: $dark;
-  padding-top: 120px;
-  padding-bottom: 120px;
-  @media (max-width: 992px) {
-    padding-top: 64px;
-    padding-bottom: 64px;
-  }
-}
-
-.offer {
-  width: 160px;
-  height: 160px;
-  border-radius: 160px;
-  display: flex;
-  align-self: center;
-  align-items: center;
-  justify-content: center;
-  background-color: $purple;
-
-  font-family: "Raleway";
-  font-style: normal;
-  font-weight: 500;
-  font-size: 20px;
-  line-height: 23px;
-  color: $white;
-  transform: rotate(-34.09deg);
-  margin-bottom: 32px;
-}
-
-.textContainer {
-  h2 {
-    font-family: "Raleway";
-    font-style: normal;
-    font-weight: 600;
-    font-size: 56px;
-    line-height: 66px;
-    color: $white;
-
-    @media (max-width: 992px) {
-      font-size: 24px;
-      line-height: 32px;
-    }
-  }
-
-  p {
-    font-family: "Raleway";
-    font-style: normal;
-    font-weight: 400;
-    font-size: 24px;
-    line-height: 28px;
-    color: $gray;
-
-    @media (max-width: 992px) {
-      font-size: 16px;
-      line-height: 20px;
-      margin-top: 16px;
-      margin-bottom: 40px;
-    }
-  }
-}
-
-.item {
-  width: 100%;
-  height: 50px;
-  border-radius: 47px;
-  padding: 0px 30px;
-  display: flex;
-  align-self: center;
-  align-items: center;
-  justify-content: left;
-
-  span {
-    font-family: "Inter";
-    font-style: normal;
-    font-weight: 400;
-    font-size: 24px;
-    line-height: 29px;
-    color: #797979;
-    margin-right: 30px;
-  }
-
-  p {
-    font-family: "Inter";
-    font-style: normal;
-    font-weight: 400;
-    font-size: 24px;
-    line-height: 29px;
-    color: $dark;
-  }
-}
-
-.purple {
-  background: #e8c0ff;
-}
-
-.green {
-  background: #a3d6fc;
-}
-
-.blue {
-  background: #8fff7c;
-}
-
-.aboutContainer {
+.section {
   position: relative;
-  padding: var(--section-space) 0;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 10% 50%,
-      rgba(176, 43, 255, 0.12),
-      transparent 28rem
-    ),
-    $dark;
+  padding: var(--section-space) 0 0;
+  background: $dark;
 }
 
-.aboutIntro {
-  display: grid;
-  grid-template-columns: 1fr 3fr;
-  gap: 40px;
-  padding-bottom: clamp(70px, 10vw, 140px);
+.kickerRow {
+  @include label;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(3.5rem, 7vw, 6.5rem);
 
   h2 {
-    max-width: 1000px;
-    margin: 0;
-    color: $white;
-    font-family: $display;
-    font-size: clamp(44px, 7.2vw, 110px);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.065em;
-
-    span {
-      display: block;
-      color: $purple;
-    }
+    @include display;
+    font-size: clamp(2.4rem, 5.6vw, 6.1rem);
+    letter-spacing: -0.055em;
   }
+
+  em {
+    @include accent;
+  }
+}
+
+.introCopy {
+  flex: none;
+  max-width: 24rem;
+  padding-bottom: 0.6rem;
 
   p {
-    max-width: 580px;
-    margin: 34px 0 25px;
-    color: $gray;
-    font-size: clamp(16px, 1.6vw, 21px);
-    font-weight: 300;
-    line-height: 1.6;
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid $purple;
-    color: $white;
-    font-size: 13px;
-    text-decoration: none;
-
-    span {
-      color: $purple;
-    }
+    @include lede;
+    margin-bottom: 1.75rem;
   }
 }
 
-.label,
-.stack > span {
-  color: $gray;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
+// ---------- Capability rows ----------
 
 .capabilities {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--line-strong);
+
+  li {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+
+    // White panel that wipes up on hover.
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0 calc(var(--page-gutter) * -0.5);
+      border-radius: var(--radius-md);
+      content: "";
+      background: $white;
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.55s $ease-out;
+    }
+  }
 }
 
 .capability {
   display: grid;
-  grid-template-columns: 0.35fr 1.5fr 1fr auto;
+  grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 26rem);
   align-items: center;
-  gap: 30px;
-  padding: 28px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 2.7vw, 2.6rem) 0;
 
   > span {
-    color: $purple;
-    font-size: 12px;
+    @include label;
+    transition: color 0.4s ease;
   }
 
   h3 {
-    margin: 0;
-    color: $white;
     font-family: $display;
-    font-size: clamp(24px, 3vw, 44px);
+    font-size: clamp(1.6rem, 3.4vw, 3.5rem);
     font-weight: 500;
-    letter-spacing: -0.045em;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    transition:
+      color 0.4s ease,
+      translate 0.6s $ease-out;
   }
 
   p {
-    max-width: 400px;
-    margin: 0;
     color: $gray;
-    font-size: 13px;
+    font-size: 1rem;
     line-height: 1.55;
+    transition: color 0.4s ease;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .capabilities li:hover {
+    &::before {
+      transform: scaleY(1);
+    }
+
+    .capability > span {
+      color: $purple;
+    }
+
+    .capability h3 {
+      color: $dark;
+      translate: 1rem 0;
+    }
+
+    .capability p {
+      color: rgba(30, 30, 30, 0.72);
+    }
+  }
+}
+
+// ---------- Stack marquee ----------
+
+.stack {
+  padding: clamp(4rem, 8vw, 7rem) 0 var(--section-space);
+}
+
+.stackLabel {
+  @include label;
+  margin-bottom: 1.75rem;
+}
+
+.stackMarquee {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+.stackItem {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-right: clamp(1.5rem, 3vw, 3rem);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: $display;
+  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+
+  &:nth-child(even) {
+    font-family: $serif;
+    font-size: clamp(1.9rem, 3.9vw, 3.8rem);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: $gray;
   }
 
   i {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    color: $white;
+    color: $purple;
+    font-family: $display;
+    font-size: 0.4em;
     font-style: normal;
-    transition: all 250ms $ease-out;
-  }
-
-  &:hover i {
-    border-color: $purple;
-    background: $purple;
-    transform: rotate(8deg);
   }
 }
 
-.stack {
-  display: grid;
-  grid-template-columns: 1fr 3fr;
-  gap: 40px;
-  margin-top: clamp(60px, 8vw, 100px);
+// ---------- Responsive ----------
 
-  > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+@media (max-width: $bp-md) {
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+
+    h2 {
+      font-size: clamp(2.25rem, 9.4vw, 4.5rem);
+    }
   }
 
-  > div span {
-    padding: 11px 18px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
-    color: $white;
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 767px) {
-  .aboutIntro,
-  .stack {
-    display: block;
-  }
-
-  .aboutIntro > div,
-  .stack > div {
-    margin-top: 28px;
+  .introCopy {
+    max-width: 30rem;
+    padding-bottom: 0;
   }
 
   .capability {
-    grid-template-columns: 38px 1fr auto;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem 1rem;
+
+    > span {
+      padding-top: 0.6em;
+    }
 
     p {
-      display: none;
+      grid-column: 2;
     }
   }
 }
